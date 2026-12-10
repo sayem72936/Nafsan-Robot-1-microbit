@@ -308,3 +308,5 @@ The screen has:
 - **Code** (`CAD/`, `MakeCode/`, `PhoneApp/`): MIT.
 
 See [LICENSE](LICENSE) for the full text.
+
+BBC micro:bit is a trademark of the Micro:bit Educational Foundation. NAFSAN ROBOTICS is not connected with or endorsed by the Foundation.
