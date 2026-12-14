@@ -59,17 +59,19 @@ What changed from the Arduino version:
 
 ## 2. Printing
 
-Print everything in **2 jobs**. Both files are in `STL/`, already laid out for a 200 × 200 mm bed, with every part in its print orientation:
+Print everything in **2 jobs**, plus the small electronics carrier. The files are in `STL/`, already laid out for a 200 × 200 mm bed, with every part in its print orientation:
 
 | File | What's on the bed | Layout size | Settings | Supports |
 |---|---|---|---|---|
 | `NAFSAN_R1_BED_1_plate_pillars_bracket.stl` | Chassis plate + 4 board pillars + line-sensor bracket | 175 × 136 × 40 mm | PLA, 0.2 mm, 3 walls, 25 % infill | none |
 | `NAFSAN_R1_BED_2_shell_v2_bumper.stl` | Honeycomb body shell (roof-down) + front bumper | 177 × 127 × 52 mm | PLA, 0.2 mm, 3 walls, 15 % infill | none (all overhangs ≤ 45°, every bridge under 5 mm) |
+| `NAFSAN_electronics_carrier.stl` | Electronics carrier (flat side down) | 58 × 63 × 6 mm | PLA, 0.2 mm, 3 walls, 25 % infill | none |
 
 | Finished robot | Bed 1 | Bed 2 |
 |---|---|---|
 | ![finished robot](STL/preview_1_finished_robot.png) | ![bed 1](STL/preview_2_BED_1_plate_pillars_bracket.png) | ![bed 2](STL/preview_3_BED_2_shell_v2_bumper.png) |
 
+- **The electronics carrier** (`STL/NAFSAN_electronics_carrier.stl`, about 14 g) holds the micro:bit breakout and the AMS1117 (on this robot the PCA9685 and the 2 DRV8833s go on the chassis plate). Print it flat side down, rails and fence up. It is small, so it can go on the same bed as another job if there is room.
 - Orange looks great for the shell, dark grey for the plate and bumper.
 - Not using line-follow mode? In the slicer, split BED 1 into parts ("Split to objects" in Orca or Creality Print) and delete the bracket.
 - The 4 pillars stand upright on the bed. They are 8 mm thick and 35.5 mm tall, which prints fine; 4 walls make them stronger.
