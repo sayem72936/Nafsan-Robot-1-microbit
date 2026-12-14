@@ -23,6 +23,7 @@ FILES = [
     (os.path.join(B, "v2", "v2_front_view.png"), "preview_1_finished_robot.png"),
     (os.path.join(ROOT, "Images", "bed_1_layout.png"), "preview_2_BED_1_plate_pillars_bracket.png"),
     (os.path.join(B, "v2", "v2_bed_2_layout.png"), "preview_3_BED_2_shell_v2_bumper.png"),
+    (os.path.join(ROOT, "..", "Common", "STL", "NAFSAN_electronics_carrier.stl"), "NAFSAN_electronics_carrier.stl"),
 ]
 
 

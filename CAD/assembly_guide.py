@@ -121,7 +121,7 @@ def main():
         ("Body shell|printed, orange", (-10, -38.0, 47 + S)),
         ("HC-SR04 ultrasonic|the eyes - clicks in from inside", (g.PLATE_X + 9, -g.EYE_DY, ez + S)),
         ("Rocker switch|clips into the roof", (*g.SWITCH_XY, 57.5 + S)),
-        ("micro:Driver + micro:bit|the micro:bit stands up through the roof", (g.BOARD_CX + 15, -20, zp + 22 + 6)),
+        ("electronics carrier + micro:bit|the micro:bit stands up through the roof", (g.BOARD_CX + 15, -20, zp + 22 + 6)),
         ("4 board pillars|printed", (g.board_holes()[1][0], g.board_holes()[1][1], g.PLATE_T + 8 + 18)),
         ("5 V buck converter|foam tape on the plate", ((g.BUCK[0] + g.BUCK[1]) / 2, -12, g.PLATE_T + 12 + 8)),
         ("Chassis plate|printed", (-30, -42, g.PLATE_T)),
@@ -159,10 +159,10 @@ def main():
     it = h.painted(plate, "plate", P) + motors() + h.battery_pack() + h.straps() + h.board_spacers(lift=L * 0.4)
     it += h.pillar_screws(drop=12) + h.shift(h.buck(), dz=L * 0.4)
     it += h.microbit_board(lift=L) + h.board_screws(lift=L * 1.6)
-    shot(it, "guide_03_boards.png", "Step 3 - Pillars, buck converter and micro:Driver", [
+    shot(it, "guide_03_boards.png", "Step 3 - Pillars, buck converter and electronics carrier", [
         ("Printed pillar x4|M3 x 10 from under the plate|into each pillar", (bh[1][0], bh[1][1], g.PLATE_T + L * 0.4 + 20)),
         ("4 x M3 x 6 from the top|through the board into the pillars", (bh[0][0], bh[0][1], zp + L * 1.6 + 2)),
-        ("micro:Driver + micro:bit|micro:bit at the REAR, display facing back", (g.MB_X, 15, g.Z_BRD + L + 40)),
+        ("electronics carrier + micro:bit|micro:bit at the REAR, display facing back", (g.MB_X, 15, g.Z_BRD + L + 40)),
         ("5 V buck converter|foam tape - set it to 5.0 V first", ((g.BUCK[0] + g.BUCK[1]) / 2, 0, g.PLATE_T + L * 0.4 + 14)),
         ("Rear", (-87, 0, 3.5), "L"),
     ], az=-125, el=30, W=1150, H=900)
@@ -170,11 +170,11 @@ def main():
     # ------------------------------------------------------------------ 4. motor wires
     it = h.painted(plate, "plate", P) + motors() + h.board_spacers() + h.microbit_board() + h.board_screws()
     it += h.buck() + h.wires_up()
-    shot(it, "guide_04_hc05_wires.png", "Step 4 - Motor wires to M1-M4", [
-        ("Motor wires|up through the oval holes|to the screw terminals M1-M4", (0, 33, 20), "R"),
+    shot(it, "guide_04_hc05_wires.png", "Step 4 - Motor wires to the DRV8833 drivers", [
+        ("Motor wires|up through the oval holes|to the DRV8833 outputs", (0, 33, 20), "R"),
         ("M1 left front · M2 right front|M3 left rear · M4 right rear", (g.BOARD_CX + 29, 0, h.Z_PCB + 14)),
-        ("Power terminal|from the buck's 5 V OUT", (g.BOARD_CX - 7, -23, h.Z_PCB + 12)),
-        ("ON / OFF switch on the board|leave it ON", (g.BOARD_CX + 7, -31, h.Z_PCB + 4)),
+        ("AMS1117 IN|from the buck's 5 V OUT", (g.BOARD_CX - 7, -23, h.Z_PCB + 12)),
+        ("Switch the robot OFF|before you plug in USB", (g.BOARD_CX + 7, -31, h.Z_PCB + 4)),
     ], az=-145, el=40, W=1150, H=900)
 
     # ------------------------------------------------------------------ 5. bumper + line sensors

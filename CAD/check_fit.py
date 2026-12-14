@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hardware_models as h          # noqa: E402
 import robot1_generator as g         # noqa: E402
+import lego                          # noqa: E402
 
 # contacts that are fine in real life
 EXPECTED = {
@@ -23,7 +24,7 @@ EXPECTED = {
     ("wheels", "motors"): "the motor shaft goes into the wheel hub",
     ("motors", "motors"): "the wires of the front and rear motor meet at the same hole",
     ("battery", "straps"): "the battery lead runs under the strap",
-    ("board", "wires"): "the motor wires go into the screw terminals",
+    ("drivers", "wires"): "the motor wires plug onto the DRV8833 output pins",
     ("motors", "battery"): "wires touching wires",
     ("plate", "straps"): "the straps go through the plate slots",
 }
@@ -127,8 +128,8 @@ def clearance_check():
     lower = min(mb.min_gap(shell.translate((0, 0, dz)), 10) for dz in range(0, 41, 4))
     rows = [("bumper/bracket nuts to shell", nuts.min_gap(shell, 10), 0.3),
             ("micro:bit to the roof slot (shell lowered on)", lower, 0.5),
-            ("micro:Driver to the shell", board.min_gap(shell, 10), 0.8),
-            ("micro:Driver to the roof switch", board.min_gap(sw, 30), 3.0),
+            ("electronics carrier to the shell", board.min_gap(shell, 10), 0.8),
+            ("electronics carrier to the roof switch", board.min_gap(sw, 30), 3.0),
             ("LED display above the roof (lowest LED row)", led_lo - roof, 0.5),
             ("buttons A / B above the roof", btn_lo - roof, 0.5)]
     ok = True
@@ -146,6 +147,7 @@ def assembly_groups():
         m = g.union([x for x, _ in items])
         G[k] = m if k not in G else G[k] + m
     add("board", h.microbit_board())
+    add("drivers", h.drivers())
     add("buck", h.buck())
     add("sr04", h.sr04())
     add("battery", h.battery_pack())
@@ -199,6 +201,28 @@ def collision_check():
     return ok
 
 
+def lego_check():
+    """2 x 4 brick on the sunk roof studs (v1 and v2 shell) and in the under sockets."""
+    import shell_v2
+    fails = []
+
+    def report(name, ok, detail=""):
+        print(f"  {'OK  ' if ok else 'FAIL'} {name}  {detail}")
+        if not ok:
+            fails.append(name)
+    G = assembly_groups()
+    others = [(k, m) for k, m in G.items() if k not in ("plate", "shell")]
+    z = g.PLATE_T + g.SHELL_H
+    for label, shell in (("v1 shell", g.body_shell()), ("v2 honeycomb shell", shell_v2.shell_v2())):
+        print(f"  -- {label}")
+        lego.mount_checks(report, shell, g.ROOF_MOUNT, z, g.chassis_plate(), g.UNDER_MOUNT, 0.0, sunk=True,
+                          others=others)
+    ground = g.SHAFT_Z - g.ROLL_R
+    report("a 2 x 4 brick in the under sockets stays clear of the ground", -lego.BRICK_H > ground + 5,
+           f"{-ground:.0f} mm under the plate")
+    return not fails
+
+
 if __name__ == "__main__":
     print("Printed parts:")
     a = solid_check()
@@ -206,4 +230,6 @@ if __name__ == "__main__":
     b = collision_check()
     print("Clearances:")
     c = clearance_check()
+    print("Brick mounts (fit LEGO(R) bricks):")
+    c = lego_check() and c
     print("\nALL CHECKS PASSED" if a and b and c else "\nSOME CHECKS FAILED")

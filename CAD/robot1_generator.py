@@ -2,7 +2,7 @@
 """
 ROBOT 1 - parametric 3D model generator
 =======================================
-4WD Bluetooth robot: BBC micro:bit V2 + DFRobot micro:Driver + 4x TT gear motors + HC-SR04P.
+4WD Bluetooth robot: BBC micro:bit V2 + DFRobot electronics carrier + 4x TT gear motors + HC-SR04P.
 
 Run:   python robot1_generator.py
 Needs: pip install manifold3d numpy
@@ -25,7 +25,11 @@ from functools import lru_cache
 import numpy as np
 from manifold3d import CrossSection, FillRule, JoinType, Manifold, OpType
 
+import lego
+
 import mb_hw
+
+mb_hw.PCA_ON_CARRIER = False   # Robot 1: the PCA9685 lies on the plate under the carrier (low roof)
 import text3d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,19 +84,30 @@ SHAFT_D = 5.45                # TT shaft diameter (with a little play)
 SHAFT_FLAT = 3.75             # TT shaft across flats
 
 # body shell
+# ---- brick-compatible mounts (fit LEGO(R) bricks, see lego.py) ----
+# The shell prints roof-down, so its studs are SUNK: they stand in a pocket, tops flush with the roof.
+ROOF_MOUNT = (-39.5, 0.0, 0.0)                # 2 x 4 studs in the roof, at the back (x, y, turn)
+UNDER_MOUNT = (-63.5, 0.0, 90.0)             # 2 x 4 sockets under the plate, behind the battery
 SHELL_H = 52.0
 SHELL_WALL = 2.4
 SHELL_TOP = dict(x0=-70.0, x1=PLATE_X, y=37.5, r=10.0)
 SHELL_BASE = dict(x0=-PLATE_X, x1=PLATE_X, y=PLATE_Y, r=PLATE_R)
 
-# micro:Driver (DFR0548) on 4 printed pillars under the roof. The micro:bit stands up through a slot in
+# electronics carrier (micro:bit breakout + 3.3 V regulator) on 4 printed pillars under the roof. The micro:bit stands up through a slot in
 # the roof: its LED display and buttons A / B are above the roof, facing the rear (board rotated -90 deg)
 BOARD_CX, BOARD_CY, MB_ROT = -40.0, 0.0, -90.0
-PILLAR_H = 35.5               # plate top -> board underside
+PILLAR_H = 32.5               # plate top -> board underside
 PILLAR_R = 4.0
-Z_BRD = PLATE_T + PILLAR_H    # 39: underside of the micro:Driver
+Z_BRD = PLATE_T + PILLAR_H    # 39: underside of the electronics carrier
 STANDOFF_H = PILLAR_H         # (old name, used by the spacer branding)
 MB_X = BOARD_CX + mb_hw.SOCKET_Y   # -60.1: the micro:bit
+# PCA9685 flat on the plate under the carrier (foam tape), I2C header towards the front;
+# 2 x DRV8833 (motor drivers) beside it, next to the motor-wire holes
+PCA_XY, PCA_ROT = (BOARD_CX, 0.0), 180.0
+DRV_XY = [(1.0, 20.8), (1.0, -20.8)]          # DRV8833 #1 (left motors) at +y, #2 (right motors) at -y
+DRV_ROT = 90.0
+Z_FOAM = PLATE_T + 2.2                        # underside of the boards on the plate: 2 layers of foam tape
+                                              #   (the PCA9685 lies over the rear battery strap)
 BUCK = (42.0, 63.0, -21.5, 21.5)   # 5 V buck converter on the plate (foam tape, long side across): x0 x1 y0 y1
 
 # HC-SR04 ultrasonic "eyes"
@@ -103,7 +118,7 @@ SR04_GAP = 5.0                # PCB front face -> inside of the front wall (room
 SR04_CAN = 12.0               # transducer length in front of the PCB
 SR04_PCB_FRONT = PLATE_X - SHELL_WALL - SR04_GAP
 FRONT_POST_H = 14.0           # front shell posts: short, so the HC-SR04 can be pushed in over them
-SWITCH_XY = (40.0, 0.0)       # roof rocker switch, on the centre line, in front of the micro:Driver
+SWITCH_XY = (40.0, 0.0)       # roof rocker switch, on the centre line, in front of the electronics carrier
 
 # shell fixing columns (screws from under the plate)
 # kept clear of the motors underneath (front: inside the motors; rear: behind them, in the corners)
@@ -236,7 +251,7 @@ def save_stl(m, name):
 
 
 def board_holes():
-    """xy of the 4 micro:Driver holes = the 4 pillars."""
+    """xy of the 4 electronics carrier holes = the 4 pillars."""
     return mb_hw.pad_points(BOARD_CX, BOARD_CY, MB_ROT)
 
 
@@ -295,12 +310,12 @@ def chassis_plate():
     # engraved arrow on the underside showing FRONT
     arrow = CrossSection([[(55, -6), (63, -6), (63, -11), (75, 0), (63, 11), (63, 6), (55, 6)]])
     cut.append(arrow.extrude(1.0).translate((0, 0, -0.01)))
-    # NAFSAN ROBOTICS R1 engraved on the underside, behind the battery
+    # NAFSAN ROBOTICS R1 engraved on the underside, in front of the battery
     badge = plate_badge()
     if badge is not None:
         cut.append(badge.extrude(SMALL_DEPTH + 1.0).translate((0, 0, -1.0)))
 
-    return Manifold.batch_boolean([union(add), union(cut)], OpType.Subtract)
+    return lego.cut_sockets(Manifold.batch_boolean([union(add), union(cut)], OpType.Subtract), UNDER_MOUNT[0], UNDER_MOUNT[1], 0.0, UNDER_MOUNT[2])
 
 
 def glyph_R1():
@@ -349,11 +364,11 @@ def roof_badge():
 
 
 def plate_badge():
-    """Underside of the chassis plate, behind the battery; reads when the robot is turned over
+    """Underside of the chassis plate, in front of the battery (the brick sockets are behind it); reads when the robot is turned over
     (front pointing away from you). (u, v) -> (x = v, y = u)."""
     try:
-        return (_text(BRAND_TOP, 6.0, BLACK, 0.06, lambda u, v: (-70.0 + v, u)) +
-                _text(f"{BRAND_SUB} {MODEL}", 4.0, BOLD, 0.10, lambda u, v: (-77.5 + v, u)))
+        return (_text(BRAND_TOP, 6.0, BLACK, 0.06, lambda u, v: (46.5 + v, u)) +
+                _text(f"{BRAND_SUB} {MODEL}", 4.0, BOLD, 0.10, lambda u, v: (41.0 + v, u)))
     except (FileNotFoundError, ValueError, KeyError):
         return None
 
@@ -514,7 +529,7 @@ def body_shell(stripes=True):
             cut.append(skin ^ band)
 
     shell = union(add) - union(cut)
-    return shell.translate((0, 0, PLATE_T))
+    return lego.add_sunk_studs(shell.translate((0, 0, PLATE_T)), ROOF_MOUNT[0], ROOF_MOUNT[1], PLATE_T + SHELL_H, ROOF_MOUNT[2])
 
 
 def bumper_curve(y):
@@ -897,7 +912,7 @@ def main():
     save_stl(union(list(asm_parts.values())), "00_ASSEMBLY_PREVIEW_do_not_print.stl")
     ORANGE, DARK, GREY, BLACK = (255, 120, 20), (60, 66, 78), (205, 210, 218), (38, 40, 44)
     print("Rendering previews (takes a minute) ...")
-    import hardware_models as hm          # realistic micro:Driver, micro:bit, motors ... (pictures only)
+    import hardware_models as hm          # realistic electronics carrier, micro:bit, motors ... (pictures only)
     full = hm.full_robot(plate, shell, bumper, lsb, wheel, tire)
     render(full, os.path.join(IMG_DIR, "robot1_front_view.png"), az=-30, el=22)
     render(full, os.path.join(IMG_DIR, "robot1_rear_view.png"), az=150, el=25)

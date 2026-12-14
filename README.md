@@ -2,12 +2,12 @@
 
 ![NAFSAN ROBOTICS R1](STL/preview_1_finished_robot.png)
 
-A compact 4-wheel-drive robot with a friendly "face": the HC-SR04P ultrasonic sensor is its eyes and it has a grille mouth. It runs on a **BBC micro:bit V2** plugged into a **DFRobot micro:Driver (DFR0548)** expansion board, which drives the 4 TT gear motors directly. You drive it from a **phone over Bluetooth**, which is built into the micro:bit, so there is no Bluetooth module to wire. The micro:bit stands up through a slot in the roof: its LED display (the face and the "tail lights"), its buttons A / B and its USB socket are all outside, so you can reprogram it without opening the robot. It has 3 modes: manual, auto obstacle avoid and line follow.
+A compact 4-wheel-drive robot with a friendly "face": the HC-SR04P ultrasonic sensor is its eyes and it has a grille mouth. It runs on a **BBC micro:bit V2** in a **micro:bit breakout board**; a **PCA9685** board and 2 small **DRV8833** motor drivers drive the 4 TT gear motors. You drive it from a **phone over Bluetooth**, which is built into the micro:bit, so there is no Bluetooth module to wire. The micro:bit stands up through a slot in the roof: its LED display (the face and the "tail lights"), its buttons A / B and its USB socket are all outside, so you can reprogram it without opening the robot. It has 3 modes: manual, auto obstacle avoid and line follow.
 
 What changed from the Arduino version:
 
-- The Uno, the L298N and the HC-05 (with its resistor divider) are replaced by **one micro:Driver with the micro:bit plugged in**. It stands on 4 printed pillars, and the motors and power go into its screw terminals.
-- A **5 V buck converter** feeds the micro:Driver from the 7.4 V battery.
+- The Uno, the L298N and the HC-05 (with its resistor divider) are replaced by **a micro:bit breakout board** (on a printed carrier on 4 pillars), a **PCA9685** board and **2 DRV8833** motor drivers. Everything plugs together with jumper wires.
+- A **5 V buck converter** and an **AMS1117-3.3** feed the micro:bit from the 7.4 V battery. The DRV8833s run the motors straight from the battery.
 - The head and tail LEDs, the buzzer and the IR remote are gone: the micro:bit's **LED display** is the face and tail light, its **speaker** is the horn, and its **buttons A / B** start the auto modes without a phone.
 - The shell's rear USB notches became a **slot in the roof** for the micro:bit. The plate lost the HC-05 pocket.
 - The phone app is a **web page** (Android and iPhone) instead of an App Inventor app.
@@ -36,23 +36,26 @@ What changed from the Arduino version:
 | Qty | Part | Notes |
 |---|---|---|
 | 1 | BBC micro:bit **V2** | V2 has the speaker (horn and beeps) and Bluetooth with enough memory. V1 is not supported. |
-| 1 | DFRobot **micro:Driver** (DFR0548) | The micro:bit expansion board: 4 DC motor outputs, 8 servo headers, P-pin headers with 3V3 and GND. Search "DFR0548" or "micro:Driver". |
+| 1 | **PCA9685 16-channel servo board** (the common blue "16-channel 12-bit PWM / servo driver", I2C address 0x40) | Makes the servo pulses (and the motor PWM). Servo **S1 plugs onto channel 0**, S2 onto channel 1 and so on. 62.5 × 25.4 mm. Its two 6-pin end headers get **bent straight up with pliers** (no soldering). |
+| 1 | **micro:bit breakout board with an upright edge socket** (search "micro:bit breakout board"; the micro:bit stands up in it and every pin comes out on a 2.54 mm header) | Brings P1, P2, P19 (SCL), P20 (SDA), 3V and GND out to header pins. The pin order differs between makers: follow the labels printed on yours. |
+| 1 | **AMS1117-3.3** regulator module (3 pins: IN, GND, OUT) | Makes 3.3 V for the micro:bit and the PCA9685 chip from the buck's 5 V. |
+| 2 | **DRV8833 dual motor driver module** (the small 2-motor board, about 18 × 16 mm) | Drives 2 TT motors each (M1 / M2 on #1, M3 / M4 on #2). Its 4 inputs take jumper wires from the PCA9685's PWM pins; its VCC comes from the switched 7.4 V battery. |
 | 4 | TT gear motors (yellow, 3–6 V, double shaft) | |
 | 4 | Wheels that came with the TT motors (65 mm, rubber tyres) | Nothing to print for the wheels |
 | 1 | **HC-SR04P** ultrasonic sensor (the 3.3 V version, or RCWL-1601) | The eyes. The micro:bit pins are 3.3 V: the old 5 V-only HC-SR04 does not work reliably. |
 | 1 | 2 × 18650 battery holder + 2 × 18650 cells | 7.4 V |
-| 1 | **5 V buck converter, 3 A or more** (for example an LM2596 module, or a 5 V fixed "mini 360" 3 A) | Turns 7.4 V into the 5 V the micro:Driver needs (it takes 3.5–5.5 V only). Set to 5.0 V before connecting. |
+| 1 | **5 V buck converter, 3 A or more** (for example an LM2596 module, or a 5 V fixed "mini 360" 3 A) | Turns 7.4 V into 5 V for the AMS1117 (micro:bit). Set to 5.0 V before connecting. |
 | 1 | Mini rocker switch KCD1 (cut-out 19 × 13 mm) | Fits in the roof |
 | 3 | TCRT5000 IR line-sensor modules | Optional (line-follow mode) |
 | 8 | M3 × 25 **pan-head** screws + M3 nuts | Motors: 2 per motor, nuts go in the bracket nut traps. Low heads so the wheels don't rub. |
 | 8 | M3 × 10 screws | 4 for the shell (from under the plate into the shell posts), 4 for the pillars (from under the plate into each pillar) |
-| 4 | M3 × 6 screws | micro:Driver onto its 4 pillars |
+| 4 | M3 × 6 countersunk screws | Electronics carrier onto its 4 pillars |
 | 2 + 3 | M3 × 10 + nuts, M3 × 12 + nuts | Bumper (2 × M3 × 10) and line-sensor bracket (3 × M3 × 12) |
 | 2 | 16 mm velcro straps, about 20 cm each | Hold the battery holder under the plate |
 | — | Double-sided foam tape | Holds the buck converter |
 | — | Dupont jumper wires (F-F), 2-core wire for the motors and power | |
 
-**No soldering on the boards:** the motors and power go into screw terminals and the sensors plug onto header pins. You only solder the wires onto the motors (if they don't have them) and the switch.
+**No soldering on the boards:** everything plugs onto header pins with jumper wires (the PCA9685's end pins are only bent up with pliers). You only solder the wires onto the motors (if they don't have them) and the switch.
 
 ## 2. Printing
 
@@ -72,6 +75,13 @@ Print everything in **2 jobs**. Both files are in `STL/`, already laid out for a
 - The 4 pillars stand upright on the bed. They are 8 mm thick and 35.5 mm tall, which prints fine; 4 walls make them stronger.
 - The robot uses the **wheels that came with your TT motors**, so there are no wheels to print.
 
+### Studs that fit LEGO® bricks: 2 × 4 on top, 2 × 4 underneath
+
+- **On top: 8 studs** (2 × 4), standard 4.8 mm studs on the standard 8 mm brick grid, in the roof, at the back. The body shell prints roof-down, so the studs stand in a pocket 1.8 mm deep with their tops level with the roof: the roof still prints flat, without supports. Push a 2 × 4 LEGO® brick or plate into the pocket, then build as big as you like on top of it.
+- **Underneath: 8 sockets** (2 × 4), under the chassis plate, behind the battery (the NAFSAN ROBOTICS R1 badge is now in front of the battery). They take the studs of a 2 × 4 brick or plate from below. (Studs pointing down can't print, because the floor lies on the print bed.)
+- Eight points hold far better than two, so the mount carries bigger builds: a rider, a sensor holder, a flag, a cargo box, a trailer hitch or your own add-on.
+- Too tight or too loose with your bricks? Change `STUD_D` (studs) or `SOCKET_D` (sockets) in `CAD/lego.py` and re-run the generator; the notes at the top of that file say which way to go. `check_fit.py` checks that both spots are flat and solid and that a 2 × 4 brick on them stays clear of everything that moves.
+
 ### Branding
 
 The printed parts carry engraved **NAFSAN ROBOTICS R1** lettering. Nothing extra to do, it's in the STLs:
@@ -90,7 +100,7 @@ The printed parts carry engraved **NAFSAN ROBOTICS R1** lettering. Nothing extra
 
 ## 3. Before printing: check your measurements
 
-The design uses typical TT-motor dimensions and the micro:Driver's published size (hole spacing 50.4 × 55.8 mm). Measure your parts with calipers and, if needed, change the numbers at the top of `CAD/robot1_generator.py` (or `CAD/mb_hw.py` for the micro:Driver), then run it again.
+The design uses typical TT-motor dimensions, the common PCA9685 board size (62.5 × 25.4 mm) and DRV8833 module size (18.5 × 16 mm). Measure your parts with calipers and, if needed, change the numbers at the top of `CAD/robot1_generator.py` (or `CAD/mb_hw.py` for the electronics), then run it again.
 
 | Parameter | Default | What it is |
 |---|---|---|
@@ -106,6 +116,22 @@ To regenerate: `pip install manifold3d numpy` and then `python robot1_generator.
 
 ## 4. Assembly
 
+### The electronics carrier (build it first)
+
+The micro:bit electronics are spread over a small printed plate, **`STL/NAFSAN_electronics_carrier.stl`**
+(58 × 63 × 3 mm, prints flat with no supports in about 25 minutes, 4 countersunk corner holes), and the chassis plate.
+
+1. Stick the **micro:bit breakout** on the carrier with foam tape, its edge against the low fence, the socket
+   upright. Stick the **AMS1117-3.3** module in the corner at the end of the fence. (The 2 low rails stay empty
+   on this robot.)
+2. **Bend the PCA9685's two 6-pin end headers straight up** with flat-nose pliers (no soldering). The PCA9685
+   lies flat on the plate between the pillars, on **2 layers of foam tape** (it sits over the battery strap).
+3. Stick the 2 **DRV8833** modules on the plate with foam tape, one on each side of the PCA9685, outputs facing
+   the motors.
+4. Jumper wires (female-female): breakout **P19 → SCL**, **P20 → SDA**, **3V → VCC** and **GND → GND** of the
+   PCA9685. AMS1117 **OUT → 3V** of the breakout, AMS1117 **GND → GND**. The 8 DRV8833 inputs as in section 5.
+5. Push the micro:bit into the socket, display facing away from the board.
+
 ### Which part goes where
 
 | Part | Where it goes | Fixed with |
@@ -113,8 +139,9 @@ To regenerate: `pip install manifold3d numpy` and then `python robot1_generator.
 | Chassis plate (printed) | The base. The 4 motor brackets hang underneath. | — |
 | 4 × TT motor | Under the plate, one in each bracket. Shaft outward, gearbox end at the front or back, motor can towards the middle. | 2 × M3 × 25 pan-head + 2 nuts each |
 | 2 × 18650 holder | Under the middle of the plate, between the motors, cells facing down | 2 velcro straps through the 4 slots |
-| 4 pillars (printed) | On top of the plate, at the rear, under the micro:Driver's 4 holes | 1 × M3 × 10 from under the plate into each |
-| micro:Driver + micro:bit | On the 4 pillars. The micro:bit sits at the **rear** edge of the board, display facing **backwards**. | 4 × M3 × 6 from the top into the pillars |
+| 4 pillars (printed) | On top of the plate, at the rear, under the carrier's 4 holes | 1 × M3 × 10 from under the plate into each |
+| Electronics carrier + breakout + micro:bit | On the 4 pillars. The micro:bit sits at the **rear** edge, display facing **backwards**. | 4 × M3 × 6 countersunk from the top into the pillars |
+| PCA9685 + 2 × DRV8833 | On the plate under the carrier, between the pillars | Foam tape (2 layers under the PCA9685) |
 | 5 V buck converter | Top of the plate, at the front, long side across the robot | Foam tape |
 | Front bumper (printed) | Under the front edge of the plate | 2 × M3 × 10 + nuts, outer front holes |
 | Line-sensor bracket (printed, optional) | Under the front of the plate, behind the bumper | 3 × M3 × 12 + nuts, middle front holes |
@@ -148,23 +175,23 @@ To regenerate: `pip install manifold3d numpy` and then `python robot1_generator.
 2. Thread one velcro strap through each pair of slots (front pair and rear pair) and close it around the holder. Pull it tight.
 3. Route the battery leads up through an oval hole too.
 
-### Step 3: Pillars, buck converter and micro:Driver
+### Step 3: Pillars, buck converter and electronics
 
-![Step 3: pillars, buck and micro:Driver](Images/guide/guide_03_boards.png)
+![Step 3: pillars, buck and electronics](Images/guide/guide_03_boards.png)
 
 1. Turn the plate right way up.
 2. Stand a printed pillar on each of the 4 holes at the rear of the plate and screw it down with an M3 × 10 **from under the plate**. The screw cuts its own thread in the pillar; stop when it's snug.
 3. Stick the **buck converter** to the front of the plate with foam tape, long side across the robot.
-4. Plug the **micro:bit** into the micro:Driver's socket (display facing out, away from the board).
-5. Put the micro:Driver on the 4 pillars with the **micro:bit at the rear edge** and its display facing **backwards**, and screw it down with 4 × M3 × 6 from the top.
+4. Stick the **PCA9685** and the 2 **DRV8833** modules on the plate between the pillars (see "The electronics carrier" above) and plug in their jumper wires.
+5. Put the carrier on the 4 pillars with the **micro:bit at the rear edge** and its display facing **backwards**, and screw it down with 4 × M3 × 6 countersunk screws from the top.
 
 ### Step 4: Motor wires and power
 
 ![Step 4: motor wires](Images/guide/guide_04_hc05_wires.png)
 
-1. Connect the motor wires to the micro:Driver's screw terminals: **M1 = left front**, **M2 = right front**, **M3 = left rear**, **M4 = right rear** (left and right as seen from behind the robot). Red wires on **+**.
-2. Connect the power as in the wiring diagram (section 5): battery + → roof switch → buck IN+, battery − → buck IN−, buck OUT+ / OUT− → the micro:Driver's power terminal (+ / −). Use leads about 20 cm long to the switch, so the shell can sit beside the chassis while you work.
-3. Leave the micro:Driver's own ON / OFF switch on **ON**. The roof switch turns the robot on and off.
+1. Connect the motor wires to the DRV8833 outputs: **M1 = left front** (#1 OUT1 / OUT2), **M2 = right front** (#1 OUT3 / OUT4), **M3 = left rear** (#2 OUT1 / OUT2), **M4 = right rear** (#2 OUT3 / OUT4), left and right as seen from behind the robot. Red wires on OUT1 / OUT3.
+2. Connect the power as in the wiring diagram (section 5): battery + → roof switch → buck IN+, battery − → buck IN−, buck OUT+ / OUT− → the AMS1117 IN / GND (and the PCA9685's V+ terminal), switched battery + → both DRV8833 VCC. Use leads about 20 cm long to the switch, so the shell can sit beside the chassis while you work.
+3. The roof switch turns the robot on and off. **Switch it OFF before you plug in the USB cable.**
 
 ### Step 5: Bumper and line sensors
 
@@ -191,7 +218,7 @@ To regenerate: `pip install manifold3d numpy` and then `python robot1_generator.
 
 ![Step 7: fit the shell](Images/guide/guide_07_shell_fix.png)
 
-1. Plug the HC-SR04P onto the micro:Driver with 4 F-F jumper wires: **VCC → 3V3**, **TRIG → P1**, **ECHO → P2**, **GND → G** (see section 5).
+1. Plug the HC-SR04P onto the breakout with 4 F-F jumper wires: **VCC → 3V**, **TRIG → P1**, **ECHO → P2**, **GND → GND** (see section 5).
 2. Check that no wire is pinched, then lower the shell straight down onto the plate. The **micro:bit slides up through the slot at the back of the roof**; go slowly and keep the shell level. The shell has the same outline as the plate and sits flat on top.
 3. Inside, the shell has **4 screw posts** (2.9 mm pilot holes). Line them up with the 4 matching holes in the plate.
 4. From under the plate, screw an M3 × 10 into each post. The first time, the screws cut their own thread in the PLA. Stop as soon as it's snug. You can take the shell off and refit it many times.
@@ -213,22 +240,37 @@ To regenerate: `pip install manifold3d numpy` and then `python robot1_generator.
 For a sharp version that you can zoom or print, open `Images/robot1_wiring_diagram.svg` (it's regenerated by `CAD/wiring_diagram.py`).
 
 ```
- BATTERY 7.4 V (+) ──► roof SWITCH ──► buck IN+      buck OUT+ (5.0 V) ──► micro:Driver power +
- BATTERY (–) ───────────────────────► buck IN–      buck OUT–         ──► micro:Driver power –
+ BATTERY + ──► roof SWITCH ──┬─► BUCK IN+      BUCK OUT+ (5.0 V) ──┬─► PCA9685 V+ screw terminal (servo power)
+                             │                                     └─► AMS1117 IN ─► OUT (3.3 V) ─► breakout 3V (micro:bit)
+                             └─► DRV8833 VCC (motor power, 7.4 V)
+ BATTERY – ────────────────────► BUCK IN–      BUCK OUT– ──► every GND: PCA9685, breakout, AMS1117, DRV8833
+                                               + 470–1000 µF capacitor across OUT+ / OUT–
+ breakout 3V ─► PCA9685 VCC      breakout P19 ─► PCA9685 SCL      breakout P20 ─► PCA9685 SDA
 ```
 
 | From | To | Note |
 |---|---|---|
-| Left front motor | **M1** | red on +, black on − |
-| Right front motor | **M2** | |
-| Left rear motor | **M3** | |
-| Right rear motor | **M4** | |
-| HC-SR04P **VCC / GND** | **3V3 / G** of the P1 row | 3.3 V only |
+| Motors | DRV8833 outputs | see the motor-driver table below |
+| HC-SR04P **VCC / GND** | **3V / GND** of the breakout | 3.3 V only |
 | HC-SR04P **TRIG** | **P1** | |
 | HC-SR04P **ECHO** | **P2** | |
-| Line sensors **OUT** (left / centre / right) | **P13 / P14 / P15** | Optional. VCC to **3V3**, GND to **G** of the same row. |
+| Line sensors **OUT** (left / centre / right) | **P13 / P14 / P15** | Optional. VCC to **3V**, GND to **GND** of the breakout. |
 
-- **Never connect the 7.4 V battery straight to the micro:Driver**: its power terminal takes 3.5–5.5 V only. Always go through the buck converter set to 5.0 V.
+**Motor drivers (DRV8833).** Each motor is driven by 2 PCA9685 channels through a DRV8833 module. Use F-F jumpers
+from the PCA9685's **PWM pins** (the signal row of the servo headers) to the DRV8833 inputs:
+
+| Motor | PCA9685 channels | DRV8833 | Inputs | Motor wires on |
+|---|---|---|---|---|
+| **M1** left front | 14, 15 | #1 | IN1, IN2 | OUT1, OUT2 |
+| **M2** right front | 12, 13 | #1 | IN3, IN4 | OUT3, OUT4 |
+| **M3** left rear | 10, 11 | #2 | IN1, IN2 | OUT1, OUT2 |
+| **M4** right rear | 8, 9 | #2 | IN3, IN4 | OUT3, OUT4 |
+
+- DRV8833 **VCC** → switched battery + (7.4 V), **GND** → GND. The program limits the motors to 75 % so they see
+  about 5.5 V.
+- If your module has an **EEP**, **SLP** or **STBY** pin, wire it to **3V** (the driver sleeps when it is low).
+- A motor turns the wrong way? Swap its 2 wires on the DRV8833 outputs.
+- **Never connect the 7.4 V battery to the breakout, the AMS1117 or the PCA9685.** Only the DRV8833 VCC takes 7.4 V.
 - A wheel turns the wrong way? Swap that motor's two wires, or set `INVERT_LEFT` / `INVERT_RIGHT` to `true` at the top of `MakeCode/robot.ts` if a whole side is backwards.
 
 ## 6. The micro:bit program (MakeCode)
@@ -288,12 +330,12 @@ The screen has:
 
 | Problem | Fix |
 |---|---|
-| Nothing happens at power-on | Check the buck converter gives 5.0 V and is wired to the micro:Driver's power terminal with + and − the right way, and that the micro:Driver's own ON / OFF switch is ON. The micro:bit shows a sleeping face when it's ready. |
+| Nothing happens at power-on | Check the buck converter gives 5.0 V and is wired to the AMS1117 IN with + and − the right way, and that the AMS1117 OUT goes to the breakout's 3V. The micro:bit shows a sleeping face when it's ready. |
 | The phone can't find the robot | Use Chrome on Android or Bluefy on iPhone (not Safari). The micro:bit must show the sleeping face (program running). Turn the robot off and on, and make sure no other phone or app is connected to it. |
-| CONNECT works but the robot doesn't move | Check the motor wires are tight in M1–M4. Raise the speed slider to 5 or more. Charge the 18650s. |
+| CONNECT works but the robot doesn't move | Check the DRV8833 jumper wires (channels 8–15) and that the DRV8833s get the 7.4 V. Raise the speed slider to 5 or more. Charge the 18650s. |
 | The robot spins instead of going forward | One side is reversed. Swap that side's motor wires, or set `INVERT_LEFT` / `INVERT_RIGHT` in `robot.ts`. |
 | The micro:bit resets when the motors start | The buck converter is too weak or set too low. Use a 3 A (or bigger) converter set to 5.0 V, and charge the cells. |
-| The distance always shows "--" | Check TRIG → P1 and ECHO → P2 and VCC on 3V3. Use the **HC-SR04P** (3.3 V) version. |
+| The distance always shows "--" | Check TRIG → P1 and ECHO → P2 and VCC on 3V. Use the **HC-SR04P** (3.3 V) version. |
 | The robot stops in front of nothing | The ultrasonic sensor is seeing the floor or a tilted wall. Make sure the sensor has clicked in behind both hooks, with both eyes fully in their holes. |
 | Line follow drives off the line | Adjust the little screw on each TCRT5000 so its LED turns on over the black tape and off over the floor. Use a matt floor and 15–25 mm black tape. If your modules output 0 on black, set `LINE_ON_BLACK = 0` in `robot.ts`. |
 | A wheel is loose on the shaft | Fit the small screw that came with the wheels through the hub into the shaft. |
@@ -309,4 +351,4 @@ The screen has:
 
 See [LICENSE](LICENSE) for the full text.
 
-BBC micro:bit is a trademark of the Micro:bit Educational Foundation. NAFSAN ROBOTICS is not connected with or endorsed by the Foundation.
+BBC micro:bit is a trademark of the Micro:bit Educational Foundation. NAFSAN ROBOTICS is not connected with or endorsed by the Foundation. LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this project.

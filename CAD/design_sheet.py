@@ -150,7 +150,7 @@ def main():
     e(f'<rect width="{SHEET_W}" height="{SHEET_H}" fill="#fff"/>')
     e(f'<rect x="12" y="12" width="{SHEET_W - 24}" height="{SHEET_H - 24}" fill="none" stroke="#37474f" stroke-width="2"/>')
     t(40, 54, "NAFSAN ROBOTICS  R1 — 2D Design Sheet", 36, "start", "bold", "#e65100")
-    t(40, 92, "4WD Bluetooth robot · micro:bit V2 + micro:Driver · 4× TT motors · HC-SR04P eyes   —   "
+    t(40, 92, "4WD Bluetooth robot · micro:bit V2 + PCA9685 · 4× TT motors · HC-SR04P eyes   —   "
               f"views drawn to scale (1 mm = {S} px), all dimensions in mm, numbers = parts list", 18, "start",
       "normal", "#546e7a")
 
@@ -231,7 +231,7 @@ def main():
     PARTS = [
         (1, "Body shell (printed, orange)", [("top", (40, 30, zt), 40, -48)]),
         (2, "Rocker switch (roof)", [("top", (*g.SWITCH_XY, zt + 2), -62, 40)]),
-        (3, "micro:Driver on 4 printed pillars", [("inside", (g.BOARD_CX + 15, -15, zp + 1), -40, -60)]),
+        (3, "electronics carrier on 4 printed pillars", [("inside", (g.BOARD_CX + 15, -15, zp + 1), -40, -60)]),
         (4, "micro:bit V2 (display above the roof)", [("top", (g.MB_X, 15, zt + 20), -60, -50),
                                                        ("inside", (g.MB_X, 10, zp + 40), -60, 50)]),
         (5, "5 V buck converter", [("inside", ((g.BUCK[0] + g.BUCK[1]) / 2, 12, g.PLATE_T + 10), 18, 70)]),

@@ -190,7 +190,7 @@ def main():
     cover = f"""
 <div class="cover">
   <div class="band"><div class="k">NAFSAN ROBOTICS · BUILD GUIDE</div><div class="t">ROBOT R1</div>
-  <div class="s">3D-printed Bluetooth 4WD robot · micro:bit V2 + micro:Driver · 4× TT motors · HC-SR04P</div></div>
+  <div class="s">3D-printed Bluetooth 4WD robot · micro:bit V2 + PCA9685 · 4× TT motors · HC-SR04P</div></div>
   <img src="{img_src(hero)}">
   <div class="spec">
     <div><b>196 × 156 × 131</b><span>mm overall (L × W × H)</span></div>

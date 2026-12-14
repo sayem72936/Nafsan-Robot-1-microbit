@@ -21,10 +21,10 @@ CFG = {
     "map_lines": ["Robot seen from above, eyes at the front:",
                   "  M1 = left front motor     M2 = right front motor",
                   "  M3 = left rear motor      M4 = right rear motor",
-                  "  All red motor wires on +. A wheel turns backwards: swap its 2 wires.",
-                  "HC-SR04P: VCC → 3V3, TRIG → P1, ECHO → P2, GND → G",
+                  "  Red motor wires on OUT1 / OUT3. A wheel turns backwards: swap its 2 wires.",
+                  "HC-SR04P: VCC → 3V, TRIG → P1, ECHO → P2, GND → GND",
                   "Line sensors (optional): OUT → P13 / P14 / P15,",
-                  "  VCC → 3V3, GND → G of the same row."],
+                  "  VCC → 3V, GND → GND (any free pins on the breakout)."],
 }
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ROBOT 1 - realistic-looking models of the bought parts, for pictures only (never printed).
 
-micro:Driver + BBC micro:bit V2 (from mb_hw.py), 5 V buck converter, HC-SR04P, TT gear motors,
+electronics carrier + BBC micro:bit V2 (from mb_hw.py), 5 V buck converter, HC-SR04P, TT gear motors,
 2 x 18650 holder with cells, velcro straps, TCRT5000 line sensors, rocker switch, M3 screws and nuts, wires.
 
 Everything is in the assembly frame of robot1_generator.py:
@@ -37,7 +37,7 @@ LED_RED = (230, 30, 30)
 HC05_MOD = (25, 110, 150)
 PAINT = (250, 250, 246)        # engraved NAFSAN ROBOTICS letters, shown filled with white paint
 
-Z_PCB = g.Z_BRD                            # underside of the micro:Driver (on its 4 pillars)
+Z_PCB = g.Z_BRD                            # underside of the electronics carrier (on its 4 pillars)
 
 
 # ---- small helpers ---------------------------------------------------------------------------
@@ -78,11 +78,21 @@ def pins(xs, ys, z0, z1, w=0.64):
     return union([box(x - w / 2, x + w / 2, y - w / 2, y + w / 2, z0, z1) for x in xs for y in ys])
 
 
-# ---- micro:Driver + micro:bit, buck converter -------------------------------------------------
+# ---- electronics carrier + micro:bit, buck converter -------------------------------------------------
 def microbit_board(lift=0.0):
-    """micro:Driver + micro:bit as fitted on the pillars."""
+    """Carrier + breakout + micro:bit on the pillars (lift: exploded view)."""
     col = mb_hw.colours()
     return [(m.translate((0, 0, lift)), col[k]) for k, m in mb_hw.parts(g.BOARD_CX, g.BOARD_CY, g.Z_BRD, g.MB_ROT)]
+
+
+def drivers(lift=0.0):
+    """PCA9685 + 2 x DRV8833 on foam tape on the plate."""
+    col = mb_hw.colours()
+    out = [(m.translate((0, 0, lift)), col[k]) for k, m in mb_hw.pca_parts(*g.PCA_XY, g.Z_FOAM, g.PCA_ROT)]
+    for x, y in g.DRV_XY:
+        out += [(m.translate((0, 0, lift)), (160, 40, 150) if k == "mdrv_pcb" else col[k])
+                for k, m in mb_hw.drv8833_parts(x, y, g.Z_FOAM, g.DRV_ROT)]
+    return out
 
 
 def buck(lift=0.0):
@@ -228,8 +238,10 @@ def motor_screws(sx, sy, out_y=0.0, nut_y=0.0):
 
 
 def board_screws(lift=0.0):
-    """4 x M3x6 from the top through the micro:Driver into the pillars."""
-    s = [orient(screw(6), (x, y, Z_PCB + 1.6 + lift), "-z") for x, y in g.board_holes()]
+    """4 x M3x8 countersunk, from the top through the carrier into the pillars (heads flush)."""
+    zt = Z_PCB + mb_hw.CARRIER_T + lift
+    s = [union([Manifold.cylinder(1.65, 1.6, 3.25, 32).translate((x, y, zt - 1.7)),
+                cyl_z(x, y, zt - 8.0, zt - 1.65, 1.45, seg=20)]) for x, y in g.board_holes()]
     return [(union(s), STEEL)]
 
 
@@ -262,14 +274,15 @@ def shell_screws(drop=0.0):
 
 
 def wires_up():
-    """Motor wires from the plate holes up to the micro:Driver's motor terminals (simplified)."""
+    """Motor wires from the plate holes to the DRV8833 output pins (simplified)."""
     out = []
-    xt = g.BOARD_CX + 29.0                     # motor terminal row (board v = +29)
+    zp = g.Z_FOAM + mb_hw.DRV_H
     for sy in (1, -1):
-        for k, (dy, col) in enumerate(((-1.5, WIRE_BLACK), (1.5, WIRE_RED))):
-            yt = sy * (6.0 + 5.0 * k) + dy
-            pts = [(0.0, sy * 36 + dy * 0.4, 8.0), (2.0, sy * 33 + dy * 0.4, 20.0),
-                   (xt + 6.0, sy * 24.0 + dy, Z_PCB + 4.0), (xt, yt, Z_PCB + 12.0)]
+        x0, y0 = g.DRV_XY[0 if sy > 0 else 1]
+        for k, (dx, col) in enumerate(((-1.5, WIRE_BLACK), (1.5, WIRE_RED))):
+            xp = x0 + 6.4 * (1 if k else -1) * 0.5 + dx
+            pts = [(0.0, sy * 36 + dx * 0.4, 8.0), (2.0, sy * 33 + dx * 0.4, zp + 6.0),
+                   (xp, y0 + sy * 6.0, zp + 4.0), (xp, y0 + sy * 5.4, zp)]
             out.append((tube(pts, 0.8), col))
     return out
 
@@ -298,7 +311,7 @@ def wheel_items(wheel, tire, sx, sy, out=0.0):
 
 
 def chassis_items(plate, bumper, lsb, line=True):
-    """Plate with motors, battery, micro:Driver, buck, bumper and line sensors (no shell, no wheels)."""
+    """Plate with motors, battery, electronics carrier, buck, bumper and line sensors (no shell, no wheels)."""
     it = painted(plate, "plate", PLATE_GREY) + painted(bumper, "bumper", PLATE_GREY)
     for sx in (1, -1):
         for sy in (1, -1):

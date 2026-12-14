@@ -1,13 +1,13 @@
 // ============================================================================
 //  NAFSAN ROBOTICS R1 - micro:bit edition: Bluetooth 4WD robot
 // ============================================================================
-//  Hardware : BBC micro:bit V2 on a DFRobot micro:Driver (DFR0548)
+//  Hardware : BBC micro:bit V2 on a micro:bit breakout board + a PCA9685 16-channel servo board
 //             4 TT gear motors:  M1 left front   M2 right front   M3 left rear   M4 right rear
-//             HC-SR04P "eyes" in the face: TRIG -> P1, ECHO -> P2 (3V3 / GND from the headers)
+//             HC-SR04P "eyes" in the face: TRIG -> P1, ECHO -> P2 (3V / GND from the breakout)
 //             optional: 3 TCRT5000 line sensors, OUT -> P13 (left) P14 (centre) P15 (right)
 //             the micro:bit's own speaker = horn and beeps, its LED display (above the roof,
 //             facing the rear) = face and tail lights
-//             2 x 18650 -> switch -> 5 V 3 A buck -> micro:Driver power terminal
+//             2 x 18650 -> switch -> breakout power (micro:bit) and DRV8833 VM (motors)
 //  Phone app: PhoneApp/Robot1_Controller.html (Web Bluetooth), or any
 //             Bluetooth UART app that sends the characters below + newline.
 //

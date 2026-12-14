@@ -586,7 +586,7 @@ def overlay(img, fr, t):
             d.text((70, y0 + 16), "NAFSAN ROBOTICS", font=F_SUB, fill=ACCENT + (a,))
             d.text((66, y0 + 38), "ROBOT R1", font=F_BIG, fill=INK + (a,))
             sub = ("3D-printed Bluetooth 4WD robot  ·  micro:bit edition" if cap is None else
-                   "micro:bit V2 + micro:Driver  ·  4 × TT motor  ·  HC-SR04P  ·  phone app")
+                   "micro:bit V2 + PCA9685  ·  4 × TT motor  ·  HC-SR04P  ·  phone app")
             d.text((70, y0 + 114), sub, font=F_SUB if cap is None else F_SMALL, fill=(84, 110, 122, a))
             d.text((70, y0 + 152), "2 print beds of 200 × 200 mm  ·  no supports  ·  no soldering on the board",
                    font=F_SMALL, fill=INK + (a,))
